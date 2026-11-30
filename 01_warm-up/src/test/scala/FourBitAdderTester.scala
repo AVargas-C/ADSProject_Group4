@@ -33,12 +33,23 @@ class FourBitAdderTester extends AnyFlatSpec with ChiselScalatestTester {
     test(new FourBitAdder).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
 
         
-      /*
-       * TODO: Insert your test cases
-       */  
+      for (a <- 0 until 16){
+        for (b <- 0 until 16){
+            dut.io.a.poke(a.U);
+            dut.io.b.poke(b.U);
+
+            val res = a+b;
+
+            dut.io.s.expect((res%16).U);
+            dut.io.co.expect((res/16).U)
+
+
+
+        }
+      }
         
       
-    } 
+    }
   }
 }
 

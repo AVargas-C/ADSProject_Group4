@@ -21,14 +21,14 @@ import chisel3.util._
 class HalfAdder extends Module{
   
   val io = IO(new Bundle {
-    /* 
-     * TODO: Define IO ports of a half adder as presented in the lecture
-     */
+    val a = Input(UInt(1.W));
+    val b = Input(UInt(1.W));
+    val c = Output(UInt(1.W));
+    val s = Output(UInt(1.W));
     })
 
-  /* 
-   * TODO: Describe output behaviour based on the input values
-   */
+  io.c := io.a & io.b;
+  io.s := io.a ^ io.b;
 
 }
 
@@ -46,20 +46,24 @@ class HalfAdder extends Module{
 class FullAdder extends Module{
 
   val io = IO(new Bundle {
-    /* 
-     * TODO: Define IO ports of a half adder as presented in the lecture
-     */
+    val a = Input(UInt(1.W));
+    val b = Input(UInt(1.W));
+    val c_i = Input(UInt(1.W));
+    val c_i1 = Output(UInt(1.W));
+    val s = Output(UInt(1.W));
     })
 
 
-  /* 
-   * TODO: Instanciate the two half adders you want to use based on your HalfAdder class
-   */
+  val half1 = Module(new HalfAdder);
+  val half2 = Module(new HalfAdder);
 
 
-  /* 
-   * TODO: Describe output behaviour based on the input values and the internal signals
-   */
+  half1.io.a := io.a;
+  half1.io.b := io.b;
+  half2.io.a := half1.io.s;
+  half2.io.b := io.c_i;
+  io.s := half2.io.s;
+  io.c_i1 := half2.io.c + half1.io.c;
 
 }
 
@@ -76,17 +80,41 @@ class FullAdder extends Module{
 class FourBitAdder extends Module{
 
   val io = IO(new Bundle {
-    /* 
-     * TODO: Define IO ports of a 4-bit ripple-carry-adder as presented in the lecture
-     */
+    val a = Input(UInt(4.W));
+    val b = Input(UInt(4.W));
+    val s = Output(UInt(4.W));
+    val co = Output(UInt(1.W));
     })
 
-  /* 
-   * TODO: Instanciate the full adders and one half adderbased on the previously defined classes
-   */
+  val full1 = Module(new FullAdder);
+  val full2 = Module(new FullAdder);
+  val full3 = Module(new FullAdder);
+  val half = Module(new HalfAdder);
 
 
   /* 
    * TODO: Describe output behaviour based on the input values and the internal 
    */
+
+   half.io.a := io.a(0);
+   half.io.b := io.b(0);
+   //io.s(0) := half.io.s; 
+   full1.io.c_i := half.io.c;
+
+   full1.io.a := io.a(1);
+   full1.io.b := io.b(1);
+   //io.s(1) := full1.io.s;
+   full2.io.c_i := full1.io.c_i1;
+
+   full2.io.a := io.a(2);
+   full2.io.b := io.b(2);
+   //io.s(2) := full2.io.s;
+   full3.io.c_i := full2.io.c_i1;
+
+   full3.io.a := io.a(3);
+   full3.io.b := io.b(3);
+   //io.s(3) := full3.io.s;
+   io.co := full3.io.c_i1;
+
+   io.s := Cat(full3.io.s, full2.io.s, full1.io.s, half.io.s);
 }
